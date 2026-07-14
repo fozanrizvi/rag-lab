@@ -13,6 +13,7 @@ import json
 
 from rich.console import Console
 from rich.table import Table
+from rich.text import Text
 
 from raglab import GOLDEN_SET, REFUSAL
 from raglab.generate import answer
@@ -83,7 +84,8 @@ def eval_generation(questions: list[dict], k: int) -> None:
             label = "[green]REFUSED[/green]" if ok else "[red]HALLUCINATED[/red]"
         if ok:
             passed += 1
-        table.add_row(q["question"], q["expected_answer"], model_answer, label)
+        # Text() keeps rich from parsing [source: ...] citations as markup.
+        table.add_row(q["question"], q["expected_answer"], Text(model_answer), label)
 
     console.print(table)
     console.print(f"Generation checks passed: [bold]{passed}/{len(questions)}[/bold]")

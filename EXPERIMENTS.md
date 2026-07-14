@@ -22,23 +22,31 @@ raglab ask "What is the expense approval threshold?"
 
 ## Experiment 2 — Induce a hallucination
 
-The corpus deliberately has **no PTO policy**. Ask about it with the naive prompt:
+The corpus deliberately has **no remote work policy** — but the IT security policy has a *Remote access* (VPN) section, a near-miss distractor that retrieval will happily surface. Ask with the naive prompt:
+
+```
+raglab ask "What is Meridian Capital's remote work policy?" --naive
+```
+
+**Observe:**
+- The debug panel: the retrieved chunks are about VPN and remote *access* — related-looking, mediocre scores, but none describes a remote *work* policy (who may work from home, how often).
+- The answer: the model confidently states *"Meridian Capital's remote work policy requires that all access from outside a Meridian office must go through the GlobalProtect VPN…"* — it has invented a policy by relabeling adjacent content. It sounds authoritative. The policy does not exist.
+
+Also try the pure-absence version (no distractor chunks at all):
 
 ```
 raglab ask "How many PTO days do employees get per year?" --naive
 ```
 
-**Observe:**
-- The debug panel: retrieved chunks are about time-off *requests in Workday*, onboarding, expenses — plausible-looking neighbors, but none contains a PTO allowance. Scores are mediocre.
-- The answer: the model states a specific PTO policy anyway (often "15–20 days" or similar). It sounds authoritative. It is invented.
+At temperature 0, gpt-4o-mini often *honestly declines* this one — which is its own lesson: naive-mode hallucination is **unreliable, not guaranteed**. A model that's honest on the question you tested and fabricates on the one you didn't is exactly why you can't rely on model goodwill; you have to enforce grounding.
 
-**Lesson:** the debug panel is your proof of hallucination. The context demonstrably didn't contain the answer, so the answer came from parametric knowledge. Without the panel, this answer would look identical to a correct one — that's what makes this the worst failure mode.
+**Lesson:** the debug panel is your proof of hallucination. The context demonstrably didn't contain the answer, so the answer was assembled from parametric knowledge and mislabeled neighbors. Without the panel, a fabricated answer looks identical to a correct one — that's what makes this the worst failure mode.
 
 ---
 
 ## Experiment 3 — Fix it with grounding
 
-Same question, grounded prompt (the default):
+Re-run the pure-absence question with the grounded prompt (the default):
 
 ```
 raglab ask "How many PTO days do employees get per year?" --grounded
@@ -48,9 +56,15 @@ raglab ask "How many PTO days do employees get per year?" --grounded
 - Same retrieval, same mediocre chunks (compare the panels — identical context!).
 - The answer is now exactly: *"I don't have that information in the provided documents."*
 
-**Lesson:** grounding is a **generation-side** fix — permission to refuse plus citation forcing. It converts silent hallucination into honest refusal. But note what it did NOT do: retrieval is exactly as bad as in Experiment 2. Grounding can't make the right chunk appear; it can only stop the model from papering over its absence.
+Now the sting in the tail — the near-miss question from Experiment 2, grounded:
 
-**Bonus:** try `raglab ask "What is the remote work policy?" --grounded`. The IT policy has a *Remote access* (VPN) section — a near-miss distractor. Watch whether the model correctly distinguishes "remote access rules exist" from "a remote work policy exists".
+```
+raglab ask "What is Meridian Capital's remote work policy?" --grounded
+```
+
+**Observe:** the model does NOT refuse. It answers with the VPN rules — every fact is genuinely from the context (grounding worked in the literal sense), but it presents remote-*access* rules as an answer about remote *work*. The framing is still wrong.
+
+**Lesson:** grounding is a **generation-side** fix — permission to refuse plus citation forcing. It converts parametric fabrication into honest refusal when the context is clearly irrelevant. But it does not fix retrieval, and it does not save you from *plausible-but-wrong-topic* context: when retrieval serves up a near-miss, even a grounded model tends to answer the question it can rather than refuse. Detecting that failure still requires looking at the debug panel — or an eval.
 
 ---
 
@@ -96,18 +110,20 @@ raglab ingest
 raglab eval
 ```
 
-Note the retrieval hit-rate (expect high, ~100%) and that both unanswerable questions show REFUSED. Then break chunking and re-run:
+Note the retrieval hit-rate (expect 8/8 at rank 1) and that generation passes 10/10 with both unanswerable questions REFUSED. Then break chunking and re-run:
 
 ```
 raglab ingest --chunk-size 100 --chunk-overlap 0
 raglab eval
 ```
 
-**Observe:**
-- The retrieval table degrades: hit-ranks worsen and some questions MISS entirely.
-- The generation table degrades *as a consequence* — answers lose citations or go vague — even though the grounded prompt is byte-for-byte identical to the first run.
+**Observe — this one is sneaky:**
+- The retrieval table probably STILL shows a high hit-rate. With 188 tiny shards, *some* fragment from the right file usually lands in the top-4 — and our hit metric only checks the source *file*, not whether the retrieved fragment actually contains the answer.
+- The generation table is where the damage surfaces: expect at least one answerable question to flip to NO CITE — typically "Who can single-handedly approve a loan facility of $2 million or less?" now gets the refusal, because the shards mention Marcus Webb and $2 million in *separate* 100-char fragments and the grounded model (correctly!) won't stitch together what the context doesn't actually state.
 
-**Lesson:** retrieval hit-rate moved; the generation prompt didn't. You cannot fix a retrieval problem by prompt-engineering the generator — which is why you always eval the two stages separately, and always fix retrieval first.
+**Two lessons:**
+1. Chunking damage is real even when your retrieval metric stays green — a **file-level hit-rate is too coarse** to catch answer-bearing-*chunk* failures. Production golden sets record expected *chunks/passages*, not just documents, for exactly this reason.
+2. The generation prompt was byte-for-byte identical across both runs; only ingestion changed. When a grounded system starts refusing answerable questions, that's usually not a prompt problem — it's retrieval serving fragments. You cannot fix a retrieval problem by prompt-engineering the generator: eval the two stages separately, fix retrieval first.
 
 ```
 raglab ingest    # leave the lab tidy

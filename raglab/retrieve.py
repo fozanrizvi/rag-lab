@@ -15,6 +15,7 @@ from langchain_core.documents import Document
 from langchain_openai import OpenAIEmbeddings
 from rich.console import Console
 from rich.panel import Panel
+from rich.text import Text
 
 from raglab import CHROMA_DIR, COLLECTION_NAME, EMBED_MODEL
 
@@ -52,7 +53,9 @@ def print_debug_panel(results: list[tuple[Document, float]]) -> None:
     for rank, (doc, score) in enumerate(results, start=1):
         console.print(
             Panel(
-                doc.page_content,
+                # Text() = no rich markup parsing; chunk text is data, and
+                # anything in [brackets] would be eaten as a style tag.
+                Text(doc.page_content),
                 title=f"#{rank}  {doc.metadata['source']}  ·  similarity {score:.3f}",
                 title_align="left",
                 border_style="green" if score > 0.4 else "red",

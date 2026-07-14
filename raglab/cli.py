@@ -13,6 +13,7 @@ import typer
 from dotenv import load_dotenv
 from rich.console import Console
 from rich.panel import Panel
+from rich.text import Text
 
 from raglab import ROOT
 
@@ -58,7 +59,9 @@ def ask(
 
     mode = "GROUNDED" if grounded else "NAIVE"
     console.print(f"\n[bold]Mode:[/bold] {mode}")
-    console.print(Panel(answer(question, results, grounded=grounded), title="Answer", border_style="blue"))
+    # Text() disables rich markup parsing: citations like [source: file.md]
+    # look exactly like rich style tags and would be silently swallowed.
+    console.print(Panel(Text(answer(question, results, grounded=grounded)), title="Answer", border_style="blue"))
 
 
 @app.command("eval")
