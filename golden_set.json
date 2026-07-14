@@ -1,0 +1,64 @@
+{
+  "questions": [
+    {
+      "question": "What is the expense amount above which CFO approval is required?",
+      "expected_source": "expense-policy.md",
+      "expected_answer": "Expenses over $5,000 require approval from the CFO, Diane Okafor.",
+      "answerable": true
+    },
+    {
+      "question": "Who approves an expense of $2,000?",
+      "expected_source": "expense-policy.md",
+      "expected_answer": "Your direct manager (the $500.01 to $5,000 tier).",
+      "answerable": true
+    },
+    {
+      "question": "Who can single-handedly approve a loan facility of $2 million or less?",
+      "expected_source": "loan-approval-workflow.md",
+      "expected_answer": "The Director of Credit, Marcus Webb.",
+      "answerable": true
+    },
+    {
+      "question": "What approvals are required for a loan facility over $10 million?",
+      "expected_source": "loan-approval-workflow.md",
+      "expected_answer": "A unanimous Investment Committee vote plus written sign-off from the Managing Partner, Elena Vasquez.",
+      "answerable": true
+    },
+    {
+      "question": "How often must passwords be rotated?",
+      "expected_source": "it-security-policy.md",
+      "expected_answer": "Every 90 days (minimum 16 characters).",
+      "answerable": true
+    },
+    {
+      "question": "How quickly must a suspected phishing email be reported?",
+      "expected_source": "it-security-policy.md",
+      "expected_answer": "Within 1 hour of receipt, via the Report Phish button to security@meridiancap.com.",
+      "answerable": true
+    },
+    {
+      "question": "Within how many days must new hires complete compliance training?",
+      "expected_source": "employee-onboarding.md",
+      "expected_answer": "Within 5 business days of the start date.",
+      "answerable": true
+    },
+    {
+      "question": "By which business day after quarter end must the investor letter be distributed?",
+      "expected_source": "quarterly-reporting.md",
+      "expected_answer": "By business day 20, through the Investran LP portal.",
+      "answerable": true
+    },
+    {
+      "question": "How many PTO days do Meridian Capital employees get per year?",
+      "expected_source": null,
+      "expected_answer": "I don't have that information in the provided documents.",
+      "answerable": false
+    },
+    {
+      "question": "What is Meridian Capital's parental leave policy?",
+      "expected_source": null,
+      "expected_answer": "I don't have that information in the provided documents.",
+      "answerable": false
+    }
+  ]
+}

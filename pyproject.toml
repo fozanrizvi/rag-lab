@@ -1,0 +1,17 @@
+[project]
+name = "rag-lab"
+version = "0.1.0"
+description = "A deliberately small RAG pipeline for learning, not production."
+requires-python = ">=3.11"
+# Dependencies live in requirements.txt so they're visible as a plain list;
+# this file exists only to give you the `raglab` console command.
+
+[project.scripts]
+raglab = "raglab.cli:app"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["raglab"]
